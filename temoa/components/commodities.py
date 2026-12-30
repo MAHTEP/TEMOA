@@ -108,6 +108,8 @@ def check_singleton_demands(model: TemoaModel) -> None:
         if len(upstream_itv) != 1:
             # not singleton, regular demand constraints
             continue
+        if _has_elastic_steps(model, r, p, dem):
+            continue
 
         # singleton, fix everything and skip demand constraints
         val = value(model.demand[r, p, dem])
@@ -210,18 +212,33 @@ def demand_constraint(model: TemoaModel, r: Region, p: Period, dem: Commodity) -
 
     if (r, p, dem) in model.singleton_demands:
         return Constraint.Skip
+    if _has_elastic_steps(model, r, p, dem):
+        return Constraint.Skip
 
-    supply_annual = sum(
-        model.v_flow_out_annual[r, p, s_i, s_t, s_v, dem]
-        for s_t, s_v in model.commodity_up_stream_process[r, p, dem]
-        for s_i in model.process_inputs_by_output[r, p, s_t, s_v, dem]
-    )
+    supply_annual = demand_supply(model, r, p, dem)
 
     demand_constraint_error_check(supply_annual, r, p, dem)
 
     expr = supply_annual == value(model.demand[r, p, dem])
 
     return expr
+
+
+def demand_supply(model: TemoaModel, r: Region, p: Period, dem: Commodity) -> Any:
+    """The annual output of demand commodity dem in region r and period p."""
+    return sum(
+        model.v_flow_out_annual[r, p, s_i, s_t, s_v, dem]
+        for s_t, s_v in model.commodity_up_stream_process[r, p, dem]
+        for s_i in model.process_inputs_by_output[r, p, s_t, s_v, dem]
+    )
+
+
+def _has_elastic_steps(model: TemoaModel, r: Region, p: Period, dem: Commodity) -> bool:
+    """Whether the elastic_demand extension gives demand (r, p, dem) a demand curve."""
+    if 'elastic_demand' not in model.enabled_extensions:
+        return False
+    steps = getattr(model, 'elastic_demand_steps_by_demand', {})
+    return (r, p, dem) in steps
 
 
 def demand_activity_constraint(

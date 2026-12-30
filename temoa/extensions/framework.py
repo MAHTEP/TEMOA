@@ -57,6 +57,7 @@ def get_known_extension_specs() -> dict[str, ExtensionSpec]:
     """Return all extension specs known to this installation."""
     from temoa.extensions.discrete_capacity.extension import DISCRETE_CAPACITY_EXTENSION
     from temoa.extensions.economies_of_scale.extension import EOS_EXTENSION
+    from temoa.extensions.elastic_demand.extension import ELASTIC_DEMAND_EXTENSION
     from temoa.extensions.growth_rates.extension import GROWTH_RATES_EXTENSION
     from temoa.extensions.unit_commitment.extension import UNIT_COMMITMENT_EXTENSION
 
@@ -65,6 +66,7 @@ def get_known_extension_specs() -> dict[str, ExtensionSpec]:
         DISCRETE_CAPACITY_EXTENSION,
         EOS_EXTENSION,
         UNIT_COMMITMENT_EXTENSION,
+        ELASTIC_DEMAND_EXTENSION,
     ]
     return {spec.extension_id: spec for spec in specs}
 

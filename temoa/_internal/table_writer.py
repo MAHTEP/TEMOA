@@ -61,6 +61,7 @@ BASIC_OUTPUT_TABLES = [
 
 OPTIONAL_OUTPUT_TABLES = [
     'output_flow_out_summary',
+    'output_elastic_demand',
     'output_mc_delta',
     'output_storage_level',
     'output_unit_commitment',
@@ -315,6 +316,16 @@ class TableWriter:
             self.flow_register = self.calculate_flows(model)
             self.check_flow_balance(model)
             self.write_flow_tables(iteration=iteration)
+
+            if 'elastic_demand' in model.enabled_extensions:
+                import temoa.extensions.elastic_demand.core.data_puller as elastic_puller
+
+                elastic_puller.write_elastic_demand_results(
+                    model=model,
+                    writer=self,
+                    iteration=iteration,
+                    epsilon=self.output_threshold_activity,
+                )
 
             if results_with_duals:
                 self.write_dual_variables(results_with_duals, iteration=iteration)

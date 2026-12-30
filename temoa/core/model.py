@@ -889,6 +889,12 @@ class TemoaModel(AbstractModel):
         # Declare core model constraints that ensure proper system functioning
         # In driving order, starting with the need to meet end-use demands
 
+        if 'elastic_demand' in self.enabled_extensions:
+            import temoa.extensions.elastic_demand.core.model as elastic_demand
+
+            # the demand curves and their steps, read by the demand constraint below
+            elastic_demand.register_early_components(self)
+
         self.check_singleton_demands = BuildAction(rule=commodities.check_singleton_demands)
         self.demand_constraint = Constraint(
             self.demand_constraint_rpc, rule=commodities.demand_constraint

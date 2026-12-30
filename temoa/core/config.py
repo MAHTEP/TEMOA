@@ -183,6 +183,14 @@ class TemoaConfig:
         self.extensions = normalize_extension_ids(extensions)
         # Validate extension ids eagerly so config failures happen before model build.
         resolve_extension_specs(self.extensions)
+        elastic_modes = {TemoaMode.PERFECT_FORESIGHT, TemoaMode.BUILD_ONLY, TemoaMode.CHECK}
+        if 'elastic_demand' in self.extensions and self.scenario_mode not in elastic_modes:
+            msg = (
+                "The 'elastic_demand' extension supports the perfect_foresight, build_only and "
+                f'check modes only, not {self.scenario_mode.name.lower()}.'
+            )
+            logger.error(msg)
+            raise ValueError(msg)
 
         # SQLite performance settings
         # journal_mode: DELETE | TRUNCATE | PERSIST | MEMORY | WAL | OFF

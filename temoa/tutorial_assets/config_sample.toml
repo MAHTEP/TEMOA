@@ -21,6 +21,8 @@ scenario_mode = "perfect_foresight"
 # Optional extensions list
 # Use this to enable modular model features that are not part of the base core model.
 # Example: extensions = ["unit_commitment", "growth_rates"]
+# Available: "discrete_capacity", "elastic_demand", "eos", "growth_rates", "unit_commitment"
+# Their data are read from their own input tables, not from this file. See the documentation.
 # Leave empty for default core-only behavior.
 extensions = []
 
